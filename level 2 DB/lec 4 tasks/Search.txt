@@ -1,0 +1,101 @@
+The table `HR.EMPLOYEES_912_TEST_2` contains the following seven rows:
+
+| SALARY | COMMISSION_PCT |
+|---|---|
+| NULL | NULL |
+| NULL | NULL |
+| 100 | 0.5 |
+| 100 | 0.5 |
+| 200 | 0.6 |
+| 200 | 0.6 |
+| 300 | 0.7 |
+
+ Understanding the Functions
+
+| Function | Behavior |
+|---|---|
+| `SUM(column)` | Adds all non-null values, including repeated values. |
+| `SUM(ALL column)` | Explicitly includes repeated non-null values. It is equivalent to `SUM(column)` because `ALL` is the default. |
+| `SUM(DISTINCT column)` | Adds each unique non-null value only once. |
+
+All three forms ignore `NULL` values. `DISTINCT` applies to the expression inside the function, rather than removing duplicate rows from the entire table.
+
+ Salary Calculation
+
+```sql
+SELECT SUM(salary) AS total_salary,
+       SUM(ALL salary) AS total_salary_all,
+       SUM(DISTINCT salary) AS total_salary_distinct
+FROM HR.EMPLOYEES_912_TEST_2;
+```
+
+### Expected Results
+
+| TOTAL_SALARY | TOTAL_SALARY_ALL | TOTAL_SALARY_DISTINCT |
+|---|---|---|
+| 900 | 900 | 600 |
+
+### Explanation
+
+Both `SUM(salary)` and `SUM(ALL salary)` include repeated salary values:
+
+```text
+100 + 100 + 200 + 200 + 300 = 900
+```
+
+`SUM(DISTINCT salary)` includes each salary value only once:
+
+```text
+100 + 200 + 300 = 600
+```
+
+These results are calculated from the supplied sample data.
+
+Commission Calculation
+
+```sql
+SELECT SUM(commission_pct) AS total_commission,
+       SUM(ALL commission_pct) AS total_commission_all,
+       SUM(DISTINCT commission_pct) AS total_commission_distinct
+FROM HR.EMPLOYEES_912_TEST_2;
+```
+
+### Expected Results
+
+| TOTAL_COMMISSION | TOTAL_COMMISSION_ALL | TOTAL_COMMISSION_DISTINCT |
+|---|---|---|
+| 2.9 | 2.9 | 1.8 |
+
+### Explanation
+
+Both `SUM(commission_pct)` and `SUM(ALL commission_pct)` include repeated commission values:
+
+```text
+0.5 + 0.5 + 0.6 + 0.6 + 0.7 = 2.9
+```
+
+`SUM(DISTINCT commission_pct)` includes each commission value only once:
+
+```text
+0.5 + 0.6 + 0.7 = 1.8
+```
+
+These results are calculated from the supplied sample data.
+
+**Table-name correction:** The original second query uses `FROM employees`. To obtain the results above, it must use `FROM HR.EMPLOYEES_912_TEST_2`. Querying `employees` produces results based on that table’s data.
+
+NULL Handling
+
+Ignoring `NULL` does not mean converting it to zero. If the input contains only `NULL` values, or there are no matching rows, an aggregate `SUM` query without `GROUP BY` returns `NULL`.
+
+For example:
+
+```sql
+SELECT SUM(salary) AS total_salary
+FROM HR.EMPLOYEES_912_TEST_2
+WHERE salary IS NULL;
+```
+
+Expected result: `NULL`.
+
+
