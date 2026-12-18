@@ -1,0 +1,40 @@
+Difference Between DROP CONSTRAINT and DISABLE CONSTRAINT
+========================================================
+
+1. DROP CONSTRAINT
+
+DROP CONSTRAINT permanently removes the constraint definition from the table.
+The database no longer enforces the constraint, and it cannot be enabled again.
+To restore it, you must recreate it using ALTER TABLE ... ADD CONSTRAINT.
+
+When to use it:
+- When the constraint is no longer needed.
+- When a database design or business rule changes permanently.
+
+Example (Oracle SQL):
+ALTER TABLE Staff DROP CONSTRAINT salary_check;
+
+2. DISABLE CONSTRAINT
+
+DISABLE CONSTRAINT temporarily stops the database from enforcing the constraint.
+The constraint definition remains in the database with the status DISABLED.
+It can be re-enabled later without recreating it.
+
+When to use it:
+- During bulk data loading or temporary maintenance.
+- When constraint enforcement needs to be suspended temporarily.
+
+Example (Oracle SQL):
+ALTER TABLE Staff DISABLE CONSTRAINT salary_check;
+
+To enable it again:
+ALTER TABLE Staff ENABLE CONSTRAINT salary_check;
+
+When re-enabling a constraint normally, existing data must satisfy its rules.
+
+Summary
+-------
+DROP    : Removes the constraint definition; recreate it if needed again.
+DISABLE : Keeps the constraint definition but stops enforcement; enable it again when needed.
+
+Neither command deletes existing rows from the table.
