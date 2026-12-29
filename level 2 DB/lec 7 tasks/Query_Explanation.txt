@@ -1,0 +1,20 @@
+SELECT first_name, last_name, department_id, salary 
+FROM employees
+WHERE department_id IN (SELECT department_id 
+                        FROM departments
+                        WHERE location_id IN (SELECT location_id 
+                                              FROM locations
+                                              WHERE country_id =  (SELECT country_id
+                                                                   FROM countries
+                                                                   WHERE country_name = 'United Kingdom')));
+
+This query uses nested subqueries to retrieve the first name, last name, department ID, and salary of all employees working in departments located in the United Kingdom.
+
+1. The innermost subquery retrieves the country ID of the United Kingdom from the `countries` table.
+2. The second subquery retrieves all location IDs associated with that country from the `locations` table.
+3. The third subquery retrieves all department IDs located in those locations from the `departments` table.
+4. Finally, the outer query retrieves the employees who work in any of those departments.
+
+The `=` operator is used with the single-row subquery because it is expected to return one country ID, while the `IN` operator is used with multiple-row subqueries because they may return multiple location IDs and department IDs.
+
+The final result displays the first name, last name, department ID, and salary of employees working in departments located in the United Kingdom.
